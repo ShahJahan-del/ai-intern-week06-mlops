@@ -1,12 +1,9 @@
 import mlflow
-
-mlflow.set_experiment("MLflow Quickstart")
-
-import pandas as pd
 from sklearn import datasets
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+
+mlflow.set_experiment("MLflow Quickstart")
 
 # Load the Iris dataset
 X, y = datasets.load_iris(return_X_y=True)
@@ -20,8 +17,6 @@ params = {
     "max_iter": 1000,
     "random_state": 8888,
 }
-
-import mlflow
 
 # Enable autologging for scikit-learn
 mlflow.sklearn.autolog()

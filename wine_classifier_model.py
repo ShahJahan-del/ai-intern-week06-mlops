@@ -1,7 +1,12 @@
 import pandas as pd
 import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import classification_report
+from sklearn.model_selection import cross_val_score
+from sklearn.metrics import RocCurveDisplay, PrecisionRecallDisplay, roc_auc_score
 #%pip install seaborn
-import seaborn as sns
 
 # Loading dataset from UCI
 url = "https://archive.ics.uci.edu/ml/machine-learning-databases/wine-quality/winequality-red.csv"
@@ -30,18 +35,12 @@ print(df['target'].value_counts())
 X = df.drop(columns=['quality', 'target'])
 y = df['target']
 
-from sklearn.model_selection import train_test_split
-
 # Splitting 80% Train / 20% Test
 # random_state=42 to have the same splitting everytime
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
 
 print(f"Training size : {X_train.shape}")
 print(f"Test size : {X_test.shape}")
-
-from sklearn.linear_model import LogisticRegression
-from sklearn.tree import DecisionTreeClassifier
-from sklearn.metrics import classification_report, accuracy_score
 
 # 1. LOGISTIC REGRESSION
 
@@ -72,9 +71,6 @@ y_pred_tree = dec_tree.predict(X_test)
 print(classification_report(y_test, y_pred_tree))
 print("-" * 40)
 
-from sklearn.model_selection import cross_val_score
-import numpy as np
-
 # 1. Cross-Validation for Logistic Regression
 log_reg_cv = cross_val_score(LogisticRegression(max_iter=1000, random_state=42), X, y, cv=5, scoring='f1')
 
@@ -93,8 +89,6 @@ print(f"F1-scores mean : {tree_cv.mean():.3f}")
 print(f"Variance : {tree_cv.std():.3f}")
 print("-" * 45)
 
-from sklearn.metrics import classification_report
-
 # 1. Probability of being a "good wine" (class 1)
 # .predict_proba() returns [probability_class_0, probability_class_1]
 y_probabilities = log_reg.predict_proba(X_test)[:, 1]
@@ -110,9 +104,6 @@ for t in thresholds:
 
     # Affichage du rapport de classification
     print(classification_report(y_test, y_pred_custom, target_names=['Poor (0)', 'Good (1)']))
-
-import matplotlib.pyplot as plt
-from sklearn.metrics import RocCurveDisplay, PrecisionRecallDisplay, roc_auc_score
 
 # 1. Calculate AUC (Area Under the Curve)
 y_probabilities = log_reg.predict_proba(X_test)[:, 1]
@@ -138,9 +129,6 @@ ax2.grid(True)
 
 plt.tight_layout()
 plt.show()
-
-import matplotlib.pyplot as plt
-from sklearn.metrics import RocCurveDisplay, PrecisionRecallDisplay, roc_auc_score
 
 # 1. Calculate probabilities for both models
 log_reg_probs = log_reg.predict_proba(X_test)[:, 1]
